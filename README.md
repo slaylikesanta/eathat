@@ -3,24 +3,48 @@
 A zero-waste kitchen, run by Claude. Eathat tracks what is in the fridge, the cupboard and the freezer, what expires
 first, and what to cook with it.
 
-**The MCP server is the core of Eathat.** Claude is where you use the kitchen: you tell it what you bought, ate or
-threw away, and ask it what to cook. It reads and changes the stock through the MCP tools, saves the recipes it
-proposes and plans the week. The iPhone and iPad app is a window on the same data. It shows the stock, the recipes and
-the week, and lets you tick things off.
+**You don't need an app: the kitchen lives in your chat.** Eathat is an MCP server. Add it to Claude as a connector
+and the conversation becomes your kitchen: Claude keeps the stock in a database, knows what is about to go off and
+plans your meals around it. The iPhone and iPad app is a bonus, a window to see the same data at a glance.
+
+## How it works
+
+Everything happens by talking to Claude. A typical few weeks look like this:
+
+1. **Shopping.** *"Make me a shopping list for the next two weeks."* Claude writes it from what you already have,
+   your preferences and the meals you have planned. Once you have bought it, *"Here is my order"* puts every line
+   into the stock in one go, with its place and best-before date (`import_order`).
+2. **A meal.** *"What can I make for lunch?"* Claude reads the kitchen (`get_cooking_context`), picks what expires
+   first, respects your diet and household size, and proposes a quick recipe with what you have. If you keep it,
+   it is saved with its ingredients, steps and a real photo (`save_recipe`, `find_photos`).
+3. **The week.** *"Plan my lunches and dinners for the week."* Claude fills the next seven days (`plan_meal`) so the
+   food you bought gets eaten before it expires.
+4. **Day to day.** *"We ate the shakshuka"*, *"I threw out the spinach"*, *"I froze the bread"*: Claude takes the
+   ingredients off the stock, logs the meal or the waste, or moves the item to the freezer. The stock always matches
+   your kitchen.
+
+Everything is stored in your own database, so every conversation starts from the real state of your kitchen, and
+the app shows the same thing.
 
 ```
 Claude (any MCP client) ──MCP──▶ Cloudflare Worker ──▶ D1 (SQLite)
                                        ▲
-iPhone / iPad app ─────REST────────────┘
+iPhone / iPad app (bonus) ──REST───────┘
 ```
 
-The interface is in French. Eathat is built for one kitchen, so it has no accounts. Each deployment is its own
-kitchen, protected by two secret keys.
+The interface is in French; Claude answers in your language. Eathat is built for one kitchen, so it has no accounts.
+Each deployment is its own kitchen, protected by two secret keys.
+
+## The app, a bonus
+
+The app is for seeing what Claude does: the week ahead with lunch and dinner, how to cook each dish step by step, the
+recipes and the stock. You can also tick things off there (eaten, thrown away, opened, moved, planned).
 
 <p align="center">
-  <img src="docs/screenshots/week.png" width="260" alt="Home: tonight's meal, what to finish fast, and the planned meals for each day">
-  <img src="docs/screenshots/recipes.png" width="260" alt="Toutes les recettes: the recipes Claude saved, a leaf on those that save food">
-  <img src="docs/screenshots/stock.png" width="260" alt="Mon stock: what to finish fast, then the fridge and the cupboard, what expires first on top">
+  <img src="docs/screenshots/week.png" width="200" alt="Home: tonight's meal, what to finish fast, and the planned meals for each day">
+  <img src="docs/screenshots/recipe.png" width="200" alt="A recipe: what it saves from the bin, the ingredients and the steps to cook it">
+  <img src="docs/screenshots/recipes.png" width="200" alt="Toutes les recettes: the recipes Claude saved, a leaf on those that save food">
+  <img src="docs/screenshots/stock.png" width="200" alt="Mon stock: what to finish fast, then the fridge and the cupboard, what expires first on top">
 </p>
 
 The screenshots use the app's made-up preview kitchen. Dish and ingredient photos come from
@@ -85,7 +109,7 @@ To run it locally:
 The app is written in SwiftUI for iOS 26 and Swift 6. It runs on iPhone in portrait and on iPad in every orientation,
 where the tab bar becomes a sidebar. It has five tabs:
 
-- **Semaine**, the planned meals for the next seven days;
+- **Semaine**, the home: tonight's meal, what to finish fast, then the lunches and dinners planned for the next seven days;
 - **Journal**, the meals already cooked, day by day, the newest day first;
 - **Recettes**, the recipes Claude saved, with step-by-step cooking and timers;
 - **Stock**, grouped by place, with what expires first on top;
