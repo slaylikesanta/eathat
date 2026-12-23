@@ -18,9 +18,9 @@ The interface is in French. Eathat is built for one kitchen, so it has no accoun
 kitchen, protected by two secret keys.
 
 <p align="center">
-  <img src="docs/screenshots/week.png" width="260" alt="Ma semaine: the planned meals for each day">
-  <img src="docs/screenshots/recipes.png" width="260" alt="Toutes les recettes: the recipes Claude saved, with photos">
-  <img src="docs/screenshots/stock.png" width="260" alt="Mon stock: the fridge and the cupboard, what expires first on top">
+  <img src="docs/screenshots/week.png" width="260" alt="Home: tonight's meal, what to finish fast, and the planned meals for each day">
+  <img src="docs/screenshots/recipes.png" width="260" alt="Toutes les recettes: the recipes Claude saved, a leaf on those that save food">
+  <img src="docs/screenshots/stock.png" width="260" alt="Mon stock: what to finish fast, then the fridge and the cupboard, what expires first on top">
 </p>
 
 The screenshots use the app's made-up preview kitchen. Dish and ingredient photos come from
