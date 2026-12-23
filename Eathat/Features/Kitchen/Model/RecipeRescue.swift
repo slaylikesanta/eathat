@@ -40,3 +40,12 @@ extension Recipe {
         ingredients.first { $0.productId == line.productId }?.name ?? line.name
     }
 }
+
+extension RecipeRescue {
+    /// Names as French words: "Lait", "Lait et Œufs", "Épinards, Lait et Œufs".
+    static func list(_ names: [String]) -> String {
+        guard let last = names.last else { return "" }
+        let head = names.dropLast()
+        return head.isEmpty ? last : "\(head.joined(separator: ", ")) et \(last)"
+    }
+}

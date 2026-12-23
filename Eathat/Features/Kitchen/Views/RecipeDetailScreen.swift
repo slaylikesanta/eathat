@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Crouton's recipe page: the timer and "…" in a capsule at the top right, the photo card with the
 /// title in white, "Start" with the basket and share buttons, the servings and prep pills, "Ingrédients" with
-/// Scale, the white ingredients card, then one card per step and the "Shared by" line.
+/// Scale, the white ingredients card, then one card per step.
 /// "Start" here means "Je l'ai cuisinée": it asks, then takes the ingredients off the stock.
 struct RecipeDetailScreen: View {
     @Environment(KitchenStore.self) private var store
@@ -20,14 +20,14 @@ struct RecipeDetailScreen: View {
                 VStack(alignment: .leading, spacing: 18) {
                     PhotoCard(recipe: recipe)
                     ActionRow(recipe: recipe, cook: { isConfirming = true }, basket: { isShowingBasket = true })
+                    if !rescuedItems(recipe).isEmpty { RescueBanner(items: rescuedItems(recipe)) }
                     InfoPills(recipe: recipe)
                     IngredientsHeader(scale: $scale, showsMissing: $showsMissing)
                     IngredientsCard(recipe: recipe, scale: scale, showsMissing: showsMissing)
                     MethodCards(recipe: recipe)
-                    SharedBy()
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.bottom, 32)
                 .readableWidth()
             }
             .background(Crouton.canvas)
@@ -44,6 +44,7 @@ struct RecipeDetailScreen: View {
             } message: {
                 Text(missingText(recipe))
             }
+            .sensoryFeedback(.success, trigger: cooked != nil) { _, isCooked in isCooked }
             .alert("Bon appétit !", isPresented: isShowingMeal, presenting: cooked) { _ in
                 Button("OK") { cooked = nil }
             } message: { meal in
@@ -69,6 +70,13 @@ struct RecipeDetailScreen: View {
 
     private var isShowingMeal: Binding<Bool> {
         Binding { cooked != nil } set: { if !$0 { cooked = nil } }
+    }
+
+    /// "Épinards (dans 2 j)": what cooking it saves, in the recipe's words, most urgent first.
+    private func rescuedItems(_ recipe: Recipe) -> [String] {
+        store.rescued(by: recipe).map { line in
+            "\(recipe.ingredientName(for: line)) (\(StockFormat.days(line.daysLeft).lowercased()))"
+        }
     }
 
     private func missingText(_ recipe: Recipe) -> String {

@@ -40,19 +40,16 @@ struct StockScreen: View {
     private var list: some View {
         VStack(alignment: .leading, spacing: 10) {
             CroutonTitle("Mon stock")
+            UrgentCard(lines: StockShelves.urgent(store.lines))
             ForEach(store.shelves, id: \.location) { shelf in
-                Label(shelf.location.title, systemImage: shelf.location.systemImage)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 4)
-                    .padding(.top, 10)
+                ShelfHeader(location: shelf.location, count: shelf.lines.count)
                 ForEach(shelf.lines) { line in
                     GroceryRow(
                         lead: StockFormat.lead(line.quantity, unit: line.unit),
                         name: line.name,
                         thumb: line,
                         trailing: dateText(line),
-                        trailingColor: dateColor(line),
+                        trailingTone: StockFormat.tone(line.daysLeft),
                         isChecked: picked.contains(line.id),
                         toggle: { toggle(line) },
                         open: { opened = line }
@@ -94,14 +91,6 @@ struct StockScreen: View {
         StockFormat.tone(line.daysLeft) == .calm ? nil : StockFormat.days(line.daysLeft)
     }
 
-    private func dateColor(_ line: StockLine) -> Color {
-        switch StockFormat.tone(line.daysLeft) {
-        case .expired: .red
-        case .urgent: Crouton.heat
-        case .soon, .calm: .secondary
-        }
-    }
-
     private func toggle(_ line: StockLine) {
         if picked.contains(line.id) { picked.remove(line.id) } else { picked.insert(line.id) }
     }
@@ -110,6 +99,60 @@ struct StockScreen: View {
         let targets = pickedLines
         picked = []
         Task { await store.perform(action, onAll: targets) }
+    }
+}
+
+/// A place's header: its symbol and name in grey, how many products at the right.
+private struct ShelfHeader: View {
+    let location: StorageLocation
+    let count: Int
+
+    var body: some View {
+        HStack {
+            Label(location.title, systemImage: location.systemImage)
+                .font(.system(size: 15, weight: .semibold))
+            Spacer()
+            Text(StockFormat.products(count))
+                .font(.system(size: 14))
+                .monospacedDigit()
+        }
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 6)
+        .padding(.top, 14)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// What to finish fast, above the shelves: a flame on orange, the count and the first names. Hidden when nothing
+/// is about to go off.
+private struct UrgentCard: View {
+    let lines: [StockLine]
+
+    var body: some View {
+        if !lines.isEmpty {
+            HStack(alignment: .top, spacing: 12) {
+                IconTile(systemImage: "flame", color: Crouton.heat, size: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(lines.count == 1 ? "1 produit à finir vite" : "\(lines.count) produits à finir vite")
+                        .font(.system(size: 17, weight: .semibold))
+                    Text(names)
+                        .font(.system(size: 15))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+            }
+            .croutonCard(padding: 14)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// "Lait, Pain, Crème et 2 autres".
+    private var names: String {
+        let shown = lines.prefix(3).map(\.name)
+        let rest = lines.count - shown.count
+        return RecipeRescue.list(rest > 0 ? shown + [rest == 1 ? "1 autre" : "\(rest) autres"] : shown)
     }
 }
 

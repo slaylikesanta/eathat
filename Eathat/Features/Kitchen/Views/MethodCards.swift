@@ -79,22 +79,6 @@ struct MethodCards: View {
     }
 }
 
-/// "Enregistrée par Claude ♥" under the last step, as Crouton signs shared recipes.
-struct SharedBy: View {
-    var body: some View {
-        HStack(spacing: 6) {
-            Text("Enregistrée par Claude")
-                .foregroundStyle(.secondary)
-            Image(systemName: "heart.fill")
-                .foregroundStyle(.pink)
-                .accessibilityHidden(true)
-        }
-        .font(.system(size: 18))
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 24)
-    }
-}
-
 /// The timer as Crouton's: the time left in amber on a soft peach card, under the recipe's name.
 struct TimerSheet: View {
     @Environment(\.dismiss) private var dismiss
