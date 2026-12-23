@@ -38,5 +38,28 @@ export function isDay(value: unknown): value is string {
     new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
 }
 
+const parisClock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hourCycle: "h23", year: "numeric",
+  month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+/** Minutes Paris is ahead of UTC at `instant` (60 in winter, 120 in summer). */
+function parisOffset(instant: number): number {
+  const parts = Object.fromEntries(parisClock.formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
+  const asUTC = Date.UTC(+parts.year!, +parts.month! - 1, +parts.day!, +parts.hour!, +parts.minute!);
+  return Math.round((asUTC - Math.floor(instant / 60_000) * 60_000) / 60_000);
+}
+
+export const PARIS_TIME = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/;
+
+/** 'YYYY-MM-DDTHH:MM' read as a Paris wall-clock time, as an ISO instant; null if it is not a real time. */
+export function parisTimeToISO(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const match = PARIS_TIME.exec(value);
+  if (!match || !isDay(match[1]) || +match[2]! > 23 || +match[3]! > 59) return null;
+  const wall = Date.parse(`${match[1]}T${match[2]}:${match[3]}:00Z`);
+  let instant = wall - parisOffset(wall) * 60_000;
+  instant = wall - parisOffset(instant) * 60_000;
+  return new Date(instant).toISOString();
+}
+
 /** Rounds away float noise, so 1 - 0.7 shows as 0.3. */
 export const round = (value: number, digits = 3) => Math.round(value * 10 ** digits) / 10 ** digits;

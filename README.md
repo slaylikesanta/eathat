@@ -21,7 +21,8 @@ Everything happens by talking to Claude. A typical few weeks look like this:
    food you bought gets eaten before it expires.
 4. **Day to day.** *"We ate the shakshuka"*, *"I threw out the spinach"*, *"I froze the bread"*: Claude takes the
    ingredients off the stock, logs the meal or the waste, or moves the item to the freezer. The stock always matches
-   your kitchen.
+   your kitchen. Say when you ate, *"breakfast at 6 this morning"*, *"last night"*, and the journal files the meal at
+   that day and hour.
 
 Everything is stored in your own database, so every conversation starts from the real state of your kitchen, and
 the app shows the same thing.
@@ -65,7 +66,7 @@ The server has 24 tools:
 | Context | `get_cooking_context` (stock, expiring items, preferences, the week's plan and rules for proposing a meal) |
 | Stock | `list_inventory`, `get_expiring_soon`, `consume_item`, `mark_wasted`, `open_item`, `move_item`, `update_best_before` |
 | What comes in | `add_stock_item`, `import_order` (an order and its lines, never imported twice), `remove_stock_item` |
-| Recipes | `save_recipe`, `list_recipes`, `rate_recipe`, `log_meal`, `list_meals` (what was cooked, day by day), `delete_recipe` |
+| Recipes | `save_recipe`, `list_recipes`, `rate_recipe`, `log_meal` (now, or the time you ate), `list_meals` (what was cooked, day by day), `delete_recipe` |
 | Week | `get_meal_plan`, `plan_meal`, `unplan_meal` |
 | Photos | `find_photos` (real dish photos from TheMealDB), `set_image` |
 | Preferences | `get_preferences`, `set_preference` |

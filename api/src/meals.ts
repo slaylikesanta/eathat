@@ -22,13 +22,15 @@ interface Candidate {
 
 /**
  * Logs a meal of a saved recipe and takes each linked ingredient off the stock, from the line that expires first.
- * Optional ingredients and those without a product or a quantity are left alone.
+ * Optional ingredients and those without a product or a quantity are left alone. `eatenAt` (an ISO instant) is when it
+ * was eaten, now by default: "à 6 h ce matin" said at noon still lands at 6:00.
  */
-export async function cookRecipe(env: Env, recipeId: number, note: string | null = null): Promise<CookedMeal> {
+export async function cookRecipe(env: Env, recipeId: number, note: string | null = null,
+  eatenAt: string = nowISO()): Promise<CookedMeal> {
   const cooked = await recipe(env, recipeId);
   if (!cooked) throw new UserError(`Aucune recette ${recipeId}.`);
   const meal = await env.DB.prepare("INSERT INTO meals_log (recipe_id, eaten_at, servings, note) VALUES (?, ?, ?, ?) RETURNING id")
-    .bind(recipeId, nowISO(), cooked.servings, note).first<{ id: number }>();
+    .bind(recipeId, eatenAt, cooked.servings, note).first<{ id: number }>();
   const mealId = meal!.id;
   const result: CookedMeal = { mealId, recipeId, taken: [], skipped: [] };
 

@@ -1,4 +1,4 @@
-import { isDay, LOCATIONS, today, UserError, type Env, type Location } from "./db";
+import { isDay, LOCATIONS, parisTimeToISO, today, UserError, type Env, type Location } from "./db";
 import { cookRecipe, listMeals } from "./meals";
 import { addStockItem, deleteRecipe, importOrder, removeStockItem, type NewItem } from "./orders";
 import { findPhotos } from "./photos";
@@ -56,6 +56,15 @@ function imageUrl(args: Args): string | undefined {
   if (value === undefined) return undefined;
   if (!/^https:\/\/\S+$/.test(value.trim())) throw new UserError("`imageUrl` doit être une adresse https.");
   return value.trim();
+}
+
+/** When a meal was eaten: a Paris time not in the future (a few minutes of clock drift allowed), now if left out. */
+function eatenAt(value: unknown): string | undefined {
+  if (value === undefined) return undefined;
+  const instant = parisTimeToISO(value);
+  if (!instant) throw new UserError("`eatenAt` doit être une heure de Paris AAAA-MM-JJTHH:MM, par exemple 2026-12-23T06:00.");
+  if (Date.parse(instant) > Date.now() + 5 * 60_000) throw new UserError("`eatenAt` est dans le futur : un repas se note une fois mangé.");
+  return instant;
 }
 
 const inventoryId = (args: Args) => number(args, "inventoryId", { integer: true, min: 1 }) as number;
@@ -512,15 +521,21 @@ export const tools: Tool[] = [
     title: "Repas cuisiné",
     description: "L'utilisateur a cuisiné une recette enregistrée : enregistre le repas et retire du stock chaque ingrédient " +
       "lié (quantité de la recette, en prenant d'abord la ligne qui expire en premier). Les ingrédients facultatifs ou non liés " +
-      "au stock ne sont pas retirés ; la réponse les liste.",
+      "au stock ne sont pas retirés ; la réponse les liste. Si l'utilisateur dit quand il a mangé (« à 6 h ce matin », " +
+      "« hier soir »), passer `eatenAt` : le journal range le repas à ce jour et à cette heure.",
     inputSchema: {
       type: "object",
-      properties: { recipeId: { type: "integer" }, note: { type: "string" } },
+      properties: {
+        recipeId: { type: "integer" },
+        note: { type: "string" },
+        eatenAt: { type: "string", description: "Quand le repas a été mangé, heure de Paris : AAAA-MM-JJTHH:MM " +
+          "(ex. 2026-12-23T06:00). Maintenant par défaut ; jamais dans le futur." },
+      },
       required: ["recipeId"],
       additionalProperties: false,
     },
     run: (env, args) => cookRecipe(env, number(args, "recipeId", { integer: true, min: 1 })!,
-      text(args, "note", { optional: true, max: 500 }) ?? null),
+      text(args, "note", { optional: true, max: 500 }) ?? null, eatenAt(args.eatenAt)),
   },
   {
     name: "list_meals",
