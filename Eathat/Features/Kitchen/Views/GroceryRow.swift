@@ -8,7 +8,8 @@ struct GroceryRow: View {
     /// The product's thumbnail, after the tick box; none for a plain shopping item.
     var thumb: StockLine?
     var trailing: String?
-    var trailingColor: Color = .secondary
+    /// How alarming the trailing date is: a tinted badge, plain grey words when calm.
+    var trailingTone: UrgencyTone = .calm
     let isChecked: Bool
     let toggle: () -> Void
     /// What a tap on the words does; ticks the row when nil.
@@ -25,9 +26,7 @@ struct GroceryRow: View {
                     words
                     Spacer(minLength: 8)
                     if let trailing {
-                        Text(trailing)
-                            .font(.system(size: 15))
-                            .foregroundStyle(trailingColor)
+                        UrgencyBadge(text: trailing, tone: trailingTone)
                     }
                 }
                 .contentShape(.rect)
@@ -38,6 +37,7 @@ struct GroceryRow: View {
         .padding(.vertical, 10)
         .frame(minHeight: 46)
         .background(Crouton.card, in: .rect(cornerRadius: 22))
+        .sensoryFeedback(.selection, trigger: isChecked)
     }
 
     private var words: Text {
@@ -61,9 +61,13 @@ private struct CheckSquare: View {
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.white)
+                        .transition(.scale.combined(with: .opacity))
                         .accessibilityHidden(true)
                 }
             }
+            .animation(.snappy(duration: 0.2), value: isChecked)
+            .frame(width: 32, height: 44)
+            .contentShape(.rect)
     }
 }
 

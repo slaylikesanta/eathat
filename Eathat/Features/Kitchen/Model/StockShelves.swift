@@ -30,3 +30,23 @@ extension StockFormat {
         return measures.contains(unit.lowercased()) ? "\(number(value)) \(unit)" : number(value)
     }
 }
+
+extension StockShelves {
+    /// What to finish fast: the active lines past their date or within two days, the soonest first.
+    static func urgent(_ lines: [StockLine]) -> [StockLine] {
+        lines
+            .filter { $0.isActive && [.expired, .urgent].contains(StockFormat.tone($0.daysLeft)) }
+            .sorted(by: soonestFirst)
+    }
+}
+
+extension StockFormat {
+    /// "Aucun produit", "1 produit", "12 produits".
+    static func products(_ count: Int) -> String {
+        switch count {
+        case 0: "Aucun produit"
+        case 1: "1 produit"
+        default: "\(count) produits"
+        }
+    }
+}

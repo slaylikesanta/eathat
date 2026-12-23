@@ -7,6 +7,7 @@ struct AddMealSheet: View {
     @Environment(\.dismiss) private var dismiss
     let day: MealWeek.Day
     @State private var slot = MealSlot.soir
+    @State private var added = 0
 
     var body: some View {
         NavigationStack {
@@ -22,6 +23,7 @@ struct AddMealSheet: View {
             }
         }
         .tint(Crouton.blue)
+        .sensoryFeedback(.success, trigger: added)
     }
 
     private var choices: some View {
@@ -54,6 +56,7 @@ struct AddMealSheet: View {
     private func add(_ recipe: Recipe) {
         Task {
             await store.addToPlan(recipe, day: day.day, slot: slot)
+            if store.actionError == nil { added += 1 }
             dismiss()
         }
     }

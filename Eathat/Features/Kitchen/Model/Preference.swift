@@ -14,6 +14,11 @@ nonisolated struct Preference: Identifiable, Hashable, Sendable {
         return words.prefix(1).uppercased() + words.dropFirst()
     }
 
+    /// The SF Symbol that stands for the key in Settings: a generic slider for keys it does not know.
+    var systemImage: String {
+        Self.symbols[key] ?? "slider.horizontal.3"
+    }
+
     /// The preferences sorted by label.
     static func list(_ values: [String: String]) -> [Self] {
         values.map { Self(key: $0.key, value: $0.value) }.sorted { $0.label < $1.label }
@@ -28,5 +33,16 @@ nonisolated struct Preference: Identifiable, Hashable, Sendable {
         "objectif": "Objectif",
         "magasin": "Magasin",
         "deja_a_la_maison": "Déjà à la maison",
+    ]
+
+    private static let symbols = [
+        "foyer": "person.2",
+        "regime": "leaf",
+        "aime": "heart",
+        "evite": "nosign",
+        "cuisinier": "frying.pan",
+        "objectif": "target",
+        "magasin": "cart",
+        "deja_a_la_maison": "house",
     ]
 }

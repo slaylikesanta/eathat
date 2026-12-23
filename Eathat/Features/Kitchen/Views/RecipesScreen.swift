@@ -57,7 +57,9 @@ private extension RecipesScreen {
         }
         LazyVGrid(columns: columns, spacing: 16) {
             ForEach(RecipeSearch.filter(store.recipesByUrgency, query: query)) { recipe in
-                NavigationLink(value: recipe.id) { RecipeTile(recipe: recipe) }
+                NavigationLink(value: recipe.id) {
+                    RecipeTile(recipe: recipe, rescued: store.rescued(by: recipe).count)
+                }
                     .buttonStyle(.plain)
             }
         }
@@ -88,9 +90,11 @@ private struct SearchField: View {
     }
 }
 
-/// Crouton's tile: the photo, the title in white at the top left, a frosted pill with servings and time.
+/// Crouton's tile: the photo, the title in white at the top left, a frosted pill with servings and time, and a
+/// leaf at the top right when cooking it saves food about to expire.
 private struct RecipeTile: View {
     let recipe: Recipe
+    let rescued: Int
 
     var body: some View {
         RecipePhoto(recipe: recipe, emojiSize: 64)
@@ -103,6 +107,10 @@ private struct RecipeTile: View {
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
                     .padding(12)
+                    .padding(.trailing, rescued > 0 ? 18 : 0)
+            }
+            .overlay(alignment: .topTrailing) {
+                if rescued > 0 { leaf.padding(7) }
             }
             .overlay(alignment: .bottomLeading) {
                 TilePill(servings: recipe.servings, minutes: recipe.prepMinutes)
@@ -110,6 +118,17 @@ private struct RecipeTile: View {
             }
             .clipShape(.rect(cornerRadius: 24))
             .contentShape(.rect(cornerRadius: 24))
+            .accessibilityHint(rescued > 0 ? "Sauve \(StockFormat.products(rescued).lowercased()) du gaspillage" : "")
+    }
+
+    private var leaf: some View {
+        Image(systemName: "leaf.fill")
+            .font(.system(size: 11, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 24, height: 24)
+            .background(Crouton.green, in: .circle)
+            .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
+            .accessibilityHidden(true)
     }
 }
 

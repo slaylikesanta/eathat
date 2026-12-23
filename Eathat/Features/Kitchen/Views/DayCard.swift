@@ -14,11 +14,7 @@ struct DayCard: View {
         VStack(alignment: .leading, spacing: 10) {
             header
             if day.meals.isEmpty {
-                Text("Aucune recette")
-                    .font(.system(size: 17))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
+                PlanButton(action: add)
             }
             ForEach(day.bySlot, id: \.slot) { part in
                 VStack(alignment: .leading, spacing: 8) {
@@ -99,12 +95,23 @@ private struct MealRow: View {
 
     var body: some View {
         NavigationLink(value: meal.recipeId) {
-            HStack(spacing: 10) {
-                RemoteThumb(url: meal.imageUrl, emoji: emoji, size: 34, fills: true)
-                Text(meal.title)
-                    .font(.system(size: 17))
-                    .lineLimit(1)
+            HStack(spacing: 12) {
+                RemoteThumb(url: meal.imageUrl, emoji: emoji, size: 46, fills: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(meal.title)
+                        .font(.system(size: 17, weight: .medium))
+                        .lineLimit(1)
+                    if let minutes = meal.prepMinutes {
+                        Label("\(minutes) min", systemImage: "clock")
+                            .font(.system(size: 14))
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
             .contentShape(.rect)
         }
@@ -114,5 +121,28 @@ private struct MealRow: View {
                 Task { await store.removeFromPlan([meal]) }
             }
         }
+    }
+}
+
+/// An empty day's invitation: "+ Planifier un repas" in a dashed rounded frame.
+private struct PlanButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label("Planifier un repas", systemImage: "plus")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 46)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16)
+                        .strokeBorder(.tertiary, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                }
+                .contentShape(.rect(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 4)
+        .padding(.top, 2)
     }
 }
